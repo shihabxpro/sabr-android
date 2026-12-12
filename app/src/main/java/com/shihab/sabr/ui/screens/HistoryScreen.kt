@@ -1,0 +1,399 @@
+package com.shihab.sabr.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shihab.sabr.SabrUiState
+import com.shihab.sabr.i18n.SabrStrings
+import com.shihab.sabr.model.AppLang
+import com.shihab.sabr.model.HistoryFilter
+import com.shihab.sabr.model.SabrCatalog
+import com.shihab.sabr.ui.theme.LocalSabrFonts
+import com.shihab.sabr.ui.theme.LocalSabrPalette
+
+@Composable
+fun HistoryScreen(
+    state: SabrUiState,
+    onSelectFilter: (HistoryFilter) -> Unit,
+    onClearHistory: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+    val lang = state.lang
+    var showClearDialog by remember { mutableStateOf(false) }
+
+    val showActive = state.historyFilter == HistoryFilter.ALL || state.historyFilter == HistoryFilter.ACTIVE
+    val showResets = state.historyFilter == HistoryFilter.ALL || state.historyFilter == HistoryFilter.RESET
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 14.dp)
+    ) {
+        Text(
+            text = SabrStrings.t("হিস্টরি", "History", lang),
+            fontFamily = fonts.display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 26.sp,
+            color = palette.ink
+        )
+        Text(
+            text = SabrStrings.t(
+                "আপনার প্রতিটি স্ট্রিকের হিসাব ও অগ্রগতি।",
+                "Every streak, its days and progress.",
+                lang
+            ),
+            fontFamily = fonts.body,
+            fontSize = 14.sp,
+            color = palette.muted
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Summary row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            SummaryStatCard(
+                label = SabrStrings.t("মোট রিসেট", "Total resets", lang),
+                value = SabrStrings.num(state.runs.size, lang),
+                modifier = Modifier.weight(1f)
+            )
+            SummaryStatCard(
+                label = SabrStrings.t("দীর্ঘতম স্ট্রিক", "Longest streak", lang),
+                value = SabrStrings.daysText(state.longestStreakDays, lang),
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Filter chips
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChipItem(
+                label = SabrStrings.t("সব", "All", lang),
+                selected = state.historyFilter == HistoryFilter.ALL,
+                onClick = { onSelectFilter(HistoryFilter.ALL) }
+            )
+            FilterChipItem(
+                label = SabrStrings.t("সক্রিয়", "Active", lang),
+                selected = state.historyFilter == HistoryFilter.ACTIVE,
+                onClick = { onSelectFilter(HistoryFilter.ACTIVE) }
+            )
+            FilterChipItem(
+                label = SabrStrings.t("রিসেট", "Reset", lang),
+                selected = state.historyFilter == HistoryFilter.RESET,
+                onClick = { onSelectFilter(HistoryFilter.RESET) }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Active run card
+        if (showActive) {
+            val activeNumber = state.runs.size + 1
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.statusOkWash, RoundedCornerShape(18.dp))
+                    .border(1.dp, palette.statusOkLine, RoundedCornerShape(18.dp))
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "#${SabrStrings.num(activeNumber, lang)} · ${state.currentRank.nameFor(lang)}",
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = palette.statusOk
+                    )
+                    Box(
+                        modifier = Modifier
+                            .background(palette.surface, RoundedCornerShape(999.dp))
+                            .border(1.dp, palette.statusOkLine, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = SabrStrings.t("সক্রিয়", "Active", lang),
+                            fontFamily = fonts.body,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp,
+                            color = palette.statusOk
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = SabrStrings.daysText(state.days, lang),
+                    fontFamily = fonts.display,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    color = palette.ink
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${SabrStrings.t("শুরু", "Start", lang)}: ${SabrStrings.formatDate(state.startedAt, lang)} — ${SabrStrings.t("চলমান", "Ongoing", lang)}",
+                    fontFamily = fonts.body,
+                    fontSize = 12.sp,
+                    color = palette.muted
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+
+        // Archived reset cards
+        if (showResets) {
+            if (state.runs.isEmpty()) {
+                if (state.historyFilter == HistoryFilter.RESET) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(palette.surface, RoundedCornerShape(18.dp))
+                            .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = SabrStrings.t("এখনো কোনো হিস্টরি নেই", "No history yet", lang),
+                            fontFamily = fonts.body,
+                            fontSize = 14.sp,
+                            color = palette.muted
+                        )
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    state.runs.forEachIndexed { idx, run ->
+                        val number = state.runs.size - idx
+                        val rank = SabrCatalog.RANKS.getOrElse(run.rankIndex) { SabrCatalog.RANKS.first() }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(palette.dangerWash, RoundedCornerShape(18.dp))
+                                .border(1.dp, palette.dangerLine, RoundedCornerShape(18.dp))
+                                .padding(16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "#${SabrStrings.num(number, lang)} · ${rank.nameFor(lang)}",
+                                    fontFamily = fonts.body,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 13.sp,
+                                    color = palette.danger
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .background(palette.surface, RoundedCornerShape(999.dp))
+                                        .border(1.dp, palette.dangerLine, RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = SabrStrings.t("রিসেট", "Reset", lang),
+                                        fontFamily = fonts.body,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 11.sp,
+                                        color = palette.danger
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = SabrStrings.daysText(run.days, lang),
+                                fontFamily = fonts.display,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 22.sp,
+                                color = palette.ink
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "${SabrStrings.formatDate(run.startedAt, lang)} — ${SabrStrings.formatDate(run.endedAt, lang)}",
+                                fontFamily = fonts.body,
+                                fontSize = 12.sp,
+                                color = palette.muted
+                            )
+                            if (run.reason.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = run.reason,
+                                    fontFamily = fonts.body,
+                                    fontSize = 13.sp,
+                                    color = palette.ink
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (state.runs.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(20.dp))
+            OutlinedButton(
+                onClick = { showClearDialog = true },
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, palette.dangerLine),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = palette.dangerWash,
+                    contentColor = palette.danger
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = SabrStrings.t("সব হিস্টরি মুছুন", "Clear all history", lang),
+                    fontFamily = fonts.body,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            containerColor = palette.surfaceRaised,
+            title = {
+                Text(
+                    text = SabrStrings.t("সব হিস্টরি মুছবেন?", "Clear all history?", lang),
+                    fontFamily = fonts.display,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.ink
+                )
+            },
+            text = {
+                Text(
+                    text = SabrStrings.t(
+                        "পুরোনো স্ট্রিকগুলো তারিখ ও কারণসহ এই ডিভাইস থেকে মুছে যাবে। চলমান স্ট্রিক চলতেই থাকবে। এটি আর ফিরিয়ে আনা যাবে না।",
+                        "Saved streaks, with their dates and reasons, will be removed from this device. Your current streak keeps running. This can't be undone.",
+                        lang
+                    ),
+                    fontFamily = fonts.body,
+                    color = palette.muted
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                        onClearHistory()
+                    }
+                ) {
+                    Text(
+                        text = SabrStrings.t("মুছুন", "Clear", lang),
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.danger
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text(
+                        text = SabrStrings.t("বাতিল", "Cancel", lang),
+                        fontFamily = fonts.body,
+                        color = palette.ink
+                    )
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun SummaryStatCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+    Column(
+        modifier = modifier
+            .background(palette.surface, RoundedCornerShape(18.dp))
+            .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+            .padding(14.dp)
+    ) {
+        Text(
+            text = label,
+            fontFamily = fonts.body,
+            fontSize = 12.sp,
+            color = palette.muted
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            fontFamily = fonts.display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            color = palette.ink
+        )
+    }
+}
+
+@Composable
+private fun FilterChipItem(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) palette.accent else palette.surface)
+            .border(1.dp, if (selected) palette.accent else palette.line, RoundedCornerShape(999.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 7.dp)
+    ) {
+        Text(
+            text = label,
+            fontFamily = fonts.body,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = if (selected) palette.onAccent else palette.ink
+        )
+    }
+}

@@ -1,0 +1,347 @@
+package com.shihab.sabr
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.shihab.sabr.i18n.SabrStrings
+import com.shihab.sabr.model.AppLang
+import com.shihab.sabr.model.AppTab
+import com.shihab.sabr.ui.screens.HistoryScreen
+import com.shihab.sabr.ui.screens.HomeScreen
+import com.shihab.sabr.ui.screens.RankScreen
+import com.shihab.sabr.ui.screens.SettingsScreen
+import com.shihab.sabr.ui.screens.SosScreen
+import com.shihab.sabr.ui.theme.LocalSabrFonts
+import com.shihab.sabr.ui.theme.LocalSabrPalette
+import com.shihab.sabr.ui.theme.SabrTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            val vm: SabrViewModel = viewModel()
+            val state by vm.uiState.collectAsStateWithLifecycle()
+
+            SabrTheme(
+                themeMode = state.themeMode,
+                lang = state.lang
+            ) {
+                SabrAppShell(
+                    state = state,
+                    vm = vm
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SabrAppShell(
+    state: SabrUiState,
+    vm: SabrViewModel
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+    val lang = state.lang
+
+    BackHandler(enabled = state.isSosOpen) {
+        vm.closeSos()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.bg)
+    ) {
+        Scaffold(
+            containerColor = palette.bg,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                SabrTopBar(
+                    lang = lang,
+                    privacyBlur = state.privacyBlur,
+                    onToggleBlur = { vm.togglePrivacyBlur() },
+                    onOpenSos = { vm.openSos() }
+                )
+            },
+            bottomBar = {
+                SabrBottomBar(
+                    currentTab = state.currentTab,
+                    lang = lang,
+                    onSelectTab = { vm.selectTab(it) }
+                )
+            }
+        ) { innerPadding ->
+            val blurModifier = if (state.privacyBlur) {
+                Modifier.blur(18.dp)
+            } else {
+                Modifier
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .then(blurModifier)
+            ) {
+                when (state.currentTab) {
+                    AppTab.HOME -> HomeScreen(
+                        state = state,
+                        onResetStreak = { vm.resetStreak(it) }
+                    )
+                    AppTab.RANK -> RankScreen(state = state)
+                    AppTab.HISTORY -> HistoryScreen(
+                        state = state,
+                        onSelectFilter = { vm.setHistoryFilter(it) },
+                        onClearHistory = { vm.clearHistory() }
+                    )
+                    AppTab.SETTINGS -> SettingsScreen(
+                        state = state,
+                        onUpdateStartTime = { vm.updateStartTime(it) },
+                        onSelectLang = { vm.setLang(it) },
+                        onSelectTheme = { vm.setThemeMode(it) }
+                    )
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = state.isSosOpen,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            SosScreen(
+                lang = lang,
+                onClose = { vm.closeSos() },
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+            )
+        }
+    }
+}
+
+@Composable
+private fun SabrTopBar(
+    lang: AppLang,
+    privacyBlur: Boolean,
+    onToggleBlur: () -> Unit,
+    onOpenSos: () -> Unit
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(palette.bg)
+            .statusBarsPadding()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(palette.accentWash)
+                        .border(1.dp, palette.accentLine, RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "ص",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.accentInk
+                    )
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = SabrStrings.t("সবর", "Sabr", lang),
+                    fontFamily = fonts.display,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = palette.ink
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                IconButton(onClick = onToggleBlur) {
+                    Icon(
+                        imageVector = if (privacyBlur) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = SabrStrings.t("প্রাইভেসি ব্লার", "Privacy blur", lang),
+                        tint = if (privacyBlur) palette.accent else palette.muted
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(palette.dangerWash)
+                        .border(1.dp, palette.dangerLine, RoundedCornerShape(999.dp))
+                        .clickable(onClick = onOpenSos)
+                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                ) {
+                    Text(
+                        text = "SOS",
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = palette.danger
+                    )
+                }
+            }
+        }
+        HorizontalDivider(color = palette.lineSoft, thickness = 1.dp)
+    }
+}
+
+@Composable
+private fun SabrBottomBar(
+    currentTab: AppTab,
+    lang: AppLang,
+    onSelectTab: (AppTab) -> Unit
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(palette.tabbar)
+            .navigationBarsPadding()
+    ) {
+        HorizontalDivider(color = palette.lineSoft, thickness = 1.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BottomTabItem(
+                icon = Icons.Outlined.Home,
+                label = SabrStrings.t("হোম", "Home", lang),
+                selected = currentTab == AppTab.HOME,
+                onClick = { onSelectTab(AppTab.HOME) },
+                modifier = Modifier.weight(1f)
+            )
+            BottomTabItem(
+                icon = Icons.Outlined.EmojiEvents,
+                label = SabrStrings.t("র‍্যাঙ্ক", "Rank", lang),
+                selected = currentTab == AppTab.RANK,
+                onClick = { onSelectTab(AppTab.RANK) },
+                modifier = Modifier.weight(1f)
+            )
+            BottomTabItem(
+                icon = Icons.Outlined.History,
+                label = SabrStrings.t("হিস্টরি", "History", lang),
+                selected = currentTab == AppTab.HISTORY,
+                onClick = { onSelectTab(AppTab.HISTORY) },
+                modifier = Modifier.weight(1f)
+            )
+            BottomTabItem(
+                icon = Icons.Outlined.Settings,
+                label = SabrStrings.t("সেটিংস", "Settings", lang),
+                selected = currentTab == AppTab.SETTINGS,
+                onClick = { onSelectTab(AppTab.SETTINGS) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun BottomTabItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalSabrPalette.current
+    val fonts = LocalSabrFonts.current
+    val tint = if (selected) palette.accent else palette.muted
+
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = tint,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = label,
+            fontFamily = fonts.body,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            fontSize = 11.sp,
+            color = tint,
+            maxLines = 1
+        )
+    }
+}
