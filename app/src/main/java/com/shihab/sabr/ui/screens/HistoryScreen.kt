@@ -135,8 +135,8 @@ fun HistoryScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(palette.statusOkWash, RoundedCornerShape(18.dp))
-                    .border(1.dp, palette.statusOkLine, RoundedCornerShape(18.dp))
+                    .background(palette.statusOkWash, RoundedCornerShape(26.dp))
+                    .border(1.dp, palette.statusOkLine, RoundedCornerShape(26.dp))
                     .padding(16.dp)
             ) {
                 Row(
@@ -192,8 +192,8 @@ fun HistoryScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(palette.surface, RoundedCornerShape(18.dp))
-                            .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+                            .background(palette.surface, RoundedCornerShape(26.dp))
+                            .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -213,8 +213,8 @@ fun HistoryScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(palette.dangerWash, RoundedCornerShape(18.dp))
-                                .border(1.dp, palette.dangerLine, RoundedCornerShape(18.dp))
+                                .background(palette.dangerWash, RoundedCornerShape(26.dp))
+                                .border(1.dp, palette.dangerLine, RoundedCornerShape(26.dp))
                                 .padding(16.dp)
                         ) {
                             Row(
@@ -278,7 +278,7 @@ fun HistoryScreen(
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedButton(
                 onClick = { showClearDialog = true },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(20.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, palette.dangerLine),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = palette.dangerWash,
@@ -358,8 +358,8 @@ private fun SummaryStatCard(
     val fonts = LocalSabrFonts.current
     Column(
         modifier = modifier
-            .background(palette.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+            .background(palette.surface, RoundedCornerShape(26.dp))
+            .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
             .padding(14.dp)
     ) {
         Text(

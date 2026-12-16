@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -138,6 +139,21 @@ fun SosScreen(
                     tint = palette.ink
                 )
             }
+        }
+
+        if (stepNumber > 0) {
+            Spacer(modifier = Modifier.height(10.dp))
+            LinearWavyProgressIndicator(
+                progress = { stepNumber / 5f },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(10.dp),
+                color = palette.accent,
+                trackColor = palette.track,
+                gapSize = 2.dp,
+                amplitude = { 0.3f },
+                wavelength = 20.dp
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))

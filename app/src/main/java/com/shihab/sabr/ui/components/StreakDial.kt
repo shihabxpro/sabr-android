@@ -1,5 +1,11 @@
 package com.shihab.sabr.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -133,14 +139,23 @@ fun StreakDial(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = SabrStrings.num(days, lang),
-                fontFamily = fonts.display,
-                fontWeight = FontWeight.Bold,
-                fontSize = 64.sp,
-                lineHeight = 66.sp,
-                color = palette.ink
-            )
+            AnimatedContent(
+                targetState = days,
+                transitionSpec = {
+                    (slideInVertically { it / 3 } + fadeIn()) togetherWith
+                        (slideOutVertically { -it / 3 } + fadeOut())
+                },
+                label = "day-count"
+            ) { value ->
+                Text(
+                    text = SabrStrings.num(value, lang),
+                    fontFamily = fonts.display,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 64.sp,
+                    lineHeight = 66.sp,
+                    color = palette.ink
+                )
+            }
             Text(
                 text = SabrStrings.t("দিন", if (days == 1) "day" else "days", lang),
                 fontFamily = fonts.body,

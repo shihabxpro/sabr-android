@@ -75,8 +75,8 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
-                    .background(palette.statusOkWash, RoundedCornerShape(16.dp))
-                    .border(1.dp, palette.statusOkLine, RoundedCornerShape(16.dp))
+                    .background(palette.statusOkWash, RoundedCornerShape(20.dp))
+                    .border(1.dp, palette.statusOkLine, RoundedCornerShape(20.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Column {
@@ -158,8 +158,8 @@ fun HomeScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(palette.bg.copy(alpha = 0.65f), RoundedCornerShape(16.dp))
-                    .border(1.dp, palette.lineSoft, RoundedCornerShape(16.dp))
+                    .background(palette.bg.copy(alpha = 0.65f), RoundedCornerShape(20.dp))
+                    .border(1.dp, palette.lineSoft, RoundedCornerShape(20.dp))
                     .padding(14.dp)
             ) {
                 Row(
@@ -300,8 +300,8 @@ private fun TimeCell(
     val fonts = LocalSabrFonts.current
     Column(
         modifier = modifier
-            .background(palette.surfaceRaised, RoundedCornerShape(14.dp))
-            .border(1.dp, palette.lineSoft, RoundedCornerShape(14.dp))
+            .background(palette.surfaceRaised, RoundedCornerShape(18.dp))
+            .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
             .padding(vertical = 10.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
