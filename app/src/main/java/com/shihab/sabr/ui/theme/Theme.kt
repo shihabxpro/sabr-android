@@ -1,9 +1,11 @@
 package com.shihab.sabr.ui.theme
 
-import android.content.Context
-import android.graphics.Typeface
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -12,8 +14,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shihab.sabr.R
 import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.model.ThemeMode
 
@@ -50,7 +57,7 @@ val LightSabrPalette = SabrPalette(
     isDark = false,
     bg = Color(0xFFF3F0E8),
     surface = Color(0xFFFBF9F4),
-    surfaceRaised = Color(0xFFFFFDF8),
+    surfaceRaised = Color(0xFFFFFEFB),
     ink = Color(0xFF1F2B28),
     muted = Color(0xFF5D6F69),
     accent = Color(0xFF2F6F62),
@@ -78,7 +85,7 @@ val DarkSabrPalette = SabrPalette(
     isDark = true,
     bg = Color(0xFF121715),
     surface = Color(0xFF1A211E),
-    surfaceRaised = Color(0xFF222B27),
+    surfaceRaised = Color(0xFF232C27),
     ink = Color(0xFFE7ECE9),
     muted = Color(0xFFA3B4AD),
     accent = Color(0xFF7CBFA9),
@@ -113,18 +120,218 @@ val LocalSabrFonts = staticCompositionLocalOf {
     SabrFonts(body = FontFamily.SansSerif, display = FontFamily.Serif)
 }
 
-private fun loadAssetFontFamily(context: Context, assetName: String, fallback: FontFamily): FontFamily {
-    return try {
-        val list = context.assets.list("fonts") ?: emptyArray()
-        if (assetName in list) {
-            FontFamily(Typeface.createFromAsset(context.assets, "fonts/$assetName"))
-        } else {
-            fallback
-        }
-    } catch (_: Exception) {
-        fallback
-    }
+private val AnekBangla = FontFamily(
+    Font(R.font.anek_bangla, FontWeight.W300),
+    Font(R.font.anek_bangla, FontWeight.W400),
+    Font(R.font.anek_bangla, FontWeight.W500),
+    Font(R.font.anek_bangla, FontWeight.W600),
+    Font(R.font.anek_bangla, FontWeight.W700),
+    Font(R.font.anek_bangla, FontWeight.W800)
+)
+
+private val DmSans = FontFamily(
+    Font(R.font.dm_sans, FontWeight.W300),
+    Font(R.font.dm_sans, FontWeight.W400),
+    Font(R.font.dm_sans, FontWeight.W500),
+    Font(R.font.dm_sans, FontWeight.W600),
+    Font(R.font.dm_sans, FontWeight.W700)
+)
+
+private val Fraunces = FontFamily(
+    Font(R.font.fraunces, FontWeight.W400),
+    Font(R.font.fraunces, FontWeight.W500),
+    Font(R.font.fraunces, FontWeight.W600),
+    Font(R.font.fraunces, FontWeight.W700),
+    Font(R.font.fraunces, FontWeight.W900)
+)
+
+val SabrShapes = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(36.dp)
+)
+
+private fun sabrTypography(body: FontFamily, display: FontFamily): Typography {
+    val base = Typography()
+    return base.copy(
+        displayLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 64.sp,
+            lineHeight = 68.sp,
+            letterSpacing = (-1).sp
+        ),
+        displayMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 52.sp,
+            lineHeight = 56.sp,
+            letterSpacing = (-0.6).sp
+        ),
+        displaySmall = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 42.sp,
+            lineHeight = 46.sp,
+            letterSpacing = (-0.4).sp
+        ),
+        headlineLarge = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 34.sp,
+            lineHeight = 40.sp
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 28.sp,
+            lineHeight = 34.sp
+        ),
+        headlineSmall = TextStyle(
+            fontFamily = display,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 24.sp,
+            lineHeight = 30.sp
+        ),
+        titleLarge = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 22.sp,
+            lineHeight = 28.sp
+        ),
+        titleMedium = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 16.sp,
+            lineHeight = 22.sp
+        ),
+        titleSmall = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            lineHeight = 20.sp
+        ),
+        bodyLarge = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            lineHeight = 26.sp
+        ),
+        bodyMedium = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            lineHeight = 22.sp
+        ),
+        bodySmall = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = 20.sp
+        ),
+        labelLarge = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.2.sp
+        ),
+        labelMedium = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.4.sp
+        ),
+        labelSmall = TextStyle(
+            fontFamily = body,
+            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.5.sp
+        )
+    )
 }
+
+private fun sabrLightScheme(p: SabrPalette) = lightColorScheme(
+    primary = p.accent,
+    onPrimary = p.onAccent,
+    primaryContainer = Color(0xFFCDE4DB),
+    onPrimaryContainer = Color(0xFF123A32),
+    inversePrimary = Color(0xFF8FCBB8),
+    secondary = Color(0xFF57685F),
+    onSecondary = Color(0xFFFBF9F4),
+    secondaryContainer = Color(0xFFDEE9E3),
+    onSecondaryContainer = Color(0xFF1A2A24),
+    tertiary = Color(0xFF8A6A48),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFF1E2CE),
+    onTertiaryContainer = Color(0xFF37281A),
+    background = p.bg,
+    onBackground = p.ink,
+    surface = p.surface,
+    onSurface = p.ink,
+    surfaceVariant = Color(0xFFE7E2D6),
+    onSurfaceVariant = p.muted,
+    surfaceTint = p.accent,
+    inverseSurface = Color(0xFF2A342F),
+    inverseOnSurface = Color(0xFFF2EFE7),
+    error = Color(0xFFA2533F),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFF6DED8),
+    onErrorContainer = Color(0xFF3D130C),
+    outline = Color(0xFF8B9791),
+    outlineVariant = Color(0xFFD8D2C5),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFFFBF9F4),
+    surfaceDim = Color(0xFFE5E0D4),
+    surfaceContainer = Color(0xFFF0ECE2),
+    surfaceContainerHigh = Color(0xFFEAE5DA),
+    surfaceContainerHighest = Color(0xFFE3DDD0),
+    surfaceContainerLow = Color(0xFFF6F2E9),
+    surfaceContainerLowest = Color(0xFFFFFEFB)
+)
+
+private fun sabrDarkScheme(p: SabrPalette) = darkColorScheme(
+    primary = p.accent,
+    onPrimary = p.onAccent,
+    primaryContainer = Color(0xFF2C5449),
+    onPrimaryContainer = Color(0xFFC9ECE0),
+    inversePrimary = Color(0xFF2F6F62),
+    secondary = Color(0xFFB4C7BE),
+    onSecondary = Color(0xFF1D2A25),
+    secondaryContainer = Color(0xFF33463E),
+    onSecondaryContainer = Color(0xFFDCEAE3),
+    tertiary = Color(0xFFDDBE97),
+    onTertiary = Color(0xFF2E2115),
+    tertiaryContainer = Color(0xFF4A3726),
+    onTertiaryContainer = Color(0xFFF7E3CC),
+    background = p.bg,
+    onBackground = p.ink,
+    surface = p.surface,
+    onSurface = p.ink,
+    surfaceVariant = Color(0xFF3A4540),
+    onSurfaceVariant = p.muted,
+    surfaceTint = p.accent,
+    inverseSurface = Color(0xFFE7ECE9),
+    inverseOnSurface = Color(0xFF1A211E),
+    error = Color(0xFFDDA093),
+    onError = Color(0xFF2C0F0A),
+    errorContainer = Color(0xFF5A241A),
+    onErrorContainer = Color(0xFFF8DCD5),
+    outline = Color(0xFF87948E),
+    outlineVariant = Color(0xFF3D4843),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFF2A342F),
+    surfaceDim = Color(0xFF121715),
+    surfaceContainer = Color(0xFF1E2622),
+    surfaceContainerHigh = Color(0xFF232C27),
+    surfaceContainerHighest = Color(0xFF2A342E),
+    surfaceContainerLow = Color(0xFF161C19),
+    surfaceContainerLowest = Color(0xFF0D1210)
+)
 
 @Composable
 fun SabrTheme(
@@ -139,53 +346,31 @@ fun SabrTheme(
         ThemeMode.SYSTEM -> systemDark
     }
     val palette = if (useDark) DarkSabrPalette else LightSabrPalette
-    val context = LocalContext.current
+    val isEnglish = lang == AppLang.EN
 
     val fonts = remember(lang) {
-        val anek = loadAssetFontFamily(context, "AnekBangla.ttf", FontFamily.SansSerif)
-        if (lang == AppLang.EN) {
-            val dmSans = loadAssetFontFamily(context, "DMSans.ttf", FontFamily.SansSerif)
-            val fraunces = loadAssetFontFamily(context, "Fraunces.ttf", FontFamily.Serif)
-            SabrFonts(body = dmSans, display = fraunces)
+        if (isEnglish) {
+            SabrFonts(body = DmSans, display = Fraunces)
         } else {
-            SabrFonts(body = anek, display = anek)
+            SabrFonts(body = AnekBangla, display = AnekBangla)
         }
     }
-
-    val colorScheme = if (useDark) {
-        darkColorScheme(
-            primary = palette.accent,
-            onPrimary = palette.onAccent,
-            background = palette.bg,
-            onBackground = palette.ink,
-            surface = palette.surface,
-            onSurface = palette.ink,
-            surfaceVariant = palette.surfaceRaised,
-            onSurfaceVariant = palette.muted,
-            error = palette.danger,
-            outline = palette.line
-        )
-    } else {
-        lightColorScheme(
-            primary = palette.accent,
-            onPrimary = palette.onAccent,
-            background = palette.bg,
-            onBackground = palette.ink,
-            surface = palette.surface,
-            onSurface = palette.ink,
-            surfaceVariant = palette.surfaceRaised,
-            onSurfaceVariant = palette.muted,
-            error = palette.danger,
-            outline = palette.line
-        )
+    val typography = remember(lang) {
+        sabrTypography(fonts.body, fonts.display)
+    }
+    val colorScheme = remember(useDark) {
+        if (useDark) sabrDarkScheme(palette) else sabrLightScheme(palette)
     }
 
     CompositionLocalProvider(
         LocalSabrPalette provides palette,
         LocalSabrFonts provides fonts
     ) {
-        MaterialTheme(
+        MaterialExpressiveTheme(
             colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            shapes = SabrShapes,
+            typography = typography,
             content = content
         )
     }

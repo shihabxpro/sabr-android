@@ -1,4 +1,4 @@
-name: Build and Release APK
+name: Build APK
 
 on:
   push:
@@ -26,19 +26,12 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.14.3"
 
       - name: Install Android SDK components
         run: |
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Fetch self-hosted fonts (optional)
-        run: |
-          mkdir -p app/src/main/assets/fonts
-          curl -fsSL -o app/src/main/assets/fonts/AnekBangla.ttf "https://github.com/google/fonts/raw/main/ofl/anekbangla/AnekBangla%5Bwdth%2Cwght%5D.ttf" || rm -f app/src/main/assets/fonts/AnekBangla.ttf
-          curl -fsSL -o app/src/main/assets/fonts/DMSans.ttf "https://github.com/google/fonts/raw/main/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf" || rm -f app/src/main/assets/fonts/DMSans.ttf
-          curl -fsSL -o app/src/main/assets/fonts/Fraunces.ttf "https://github.com/google/fonts/raw/main/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf" || rm -f app/src/main/assets/fonts/Fraunces.ttf
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
@@ -53,12 +46,13 @@ jobs:
           path: Sabr-debug.apk
 
       - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
-          name: "Sabr v1.0.${{ github.run_number }}"
+          tag_name: ${{ github.ref_name }}
+          name: "Sabr ${{ github.ref_name }}"
           body: |
-            **সবর (Sabr)** — No Fap / পর্নমুক্ত দিনের প্রাইভেট অ্যান্ড্রয়েড অ্যাপ (Jetpack Compose)।
+            **সবর (Sabr)** — No Fap / পর্নমুক্ত দিনের প্রাইভেট অ্যান্ড্রয়েড অ্যাপ।
 
             - **APK:** `Sabr-debug.apk`
             - **Package:** `com.shihab.sabr`
