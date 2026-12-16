@@ -2,7 +2,6 @@ package com.shihab.sabr.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,10 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -97,8 +99,8 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(18.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+                .background(palette.surface, RoundedCornerShape(26.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
                 .padding(16.dp)
         ) {
             Row(
@@ -124,7 +126,7 @@ fun SettingsScreen(
                 }
                 OutlinedButton(
                     onClick = { showDatePicker = true },
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
                         text = SabrStrings.t("বদলান", "Change", lang),
@@ -142,8 +144,8 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(18.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+                .background(palette.surface, RoundedCornerShape(26.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
                 .padding(16.dp)
         ) {
             Text(
@@ -154,21 +156,32 @@ fun SettingsScreen(
                 color = palette.ink
             )
             Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SegmentOption(
-                    label = "বাংলা",
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SegmentedButton(
                     selected = lang == AppLang.BN,
                     onClick = { onSelectLang(AppLang.BN) },
-                    modifier = Modifier.weight(1f)
+                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                    label = {
+                        Text(
+                            text = "বাংলা",
+                            fontFamily = fonts.body,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    }
                 )
-                SegmentOption(
-                    label = "English",
+                SegmentedButton(
                     selected = lang == AppLang.EN,
                     onClick = { onSelectLang(AppLang.EN) },
-                    modifier = Modifier.weight(1f)
+                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                    label = {
+                        Text(
+                            text = "English",
+                            fontFamily = fonts.body,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    }
                 )
             }
         }
@@ -179,8 +192,8 @@ fun SettingsScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(18.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+                .background(palette.surface, RoundedCornerShape(26.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
                 .padding(16.dp)
         ) {
             Text(
@@ -191,28 +204,28 @@ fun SettingsScreen(
                 color = palette.ink
             )
             Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SegmentOption(
-                    label = SabrStrings.t("সিস্টেম", "System", lang),
-                    selected = state.themeMode == ThemeMode.SYSTEM,
-                    onClick = { onSelectTheme(ThemeMode.SYSTEM) },
-                    modifier = Modifier.weight(1f)
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                val themes = listOf(
+                    ThemeMode.SYSTEM to SabrStrings.t("সিস্টেম", "System", lang),
+                    ThemeMode.LIGHT to SabrStrings.t("লাইট", "Light", lang),
+                    ThemeMode.DARK to SabrStrings.t("ডার্ক", "Dark", lang)
                 )
-                SegmentOption(
-                    label = SabrStrings.t("লাইট", "Light", lang),
-                    selected = state.themeMode == ThemeMode.LIGHT,
-                    onClick = { onSelectTheme(ThemeMode.LIGHT) },
-                    modifier = Modifier.weight(1f)
-                )
-                SegmentOption(
-                    label = SabrStrings.t("ডার্ক", "Dark", lang),
-                    selected = state.themeMode == ThemeMode.DARK,
-                    onClick = { onSelectTheme(ThemeMode.DARK) },
-                    modifier = Modifier.weight(1f)
-                )
+                themes.forEachIndexed { index, (mode, label) ->
+                    SegmentedButton(
+                        selected = state.themeMode == mode,
+                        onClick = { onSelectTheme(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index, themes.size),
+                        label = {
+                            Text(
+                                text = label,
+                                fontFamily = fonts.body,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
+                                maxLines = 1
+                            )
+                        }
+                    )
+                }
             }
         }
 
@@ -340,34 +353,6 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SegmentOption(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalSabrPalette.current
-    val fonts = LocalSabrFonts.current
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) palette.accent else palette.surfaceRaised)
-            .border(1.dp, if (selected) palette.accent else palette.line, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            fontFamily = fonts.body,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            color = if (selected) palette.onAccent else palette.ink
-        )
-    }
-}
-
-@Composable
 private fun InfoCard(
     title: String,
     body: String
@@ -377,8 +362,8 @@ private fun InfoCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(palette.surface, RoundedCornerShape(18.dp))
-            .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+            .background(palette.surface, RoundedCornerShape(26.dp))
+            .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
             .padding(16.dp)
     ) {
         Text(

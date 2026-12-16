@@ -1,5 +1,6 @@
 package com.shihab.sabr.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,12 +12,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -41,24 +46,41 @@ fun StreakDial(
 ) {
     val palette = LocalSabrPalette.current
     val fonts = LocalSabrFonts.current
+    val animatedProgress by animateFloatAsState(
+        targetValue = rankProgress.coerceIn(0f, 1f),
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "rank-progress"
+    )
 
     Box(
-        modifier = modifier.size(236.dp),
+        modifier = modifier.size(248.dp),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
-            val strokePx = 7.dp.toPx()
-            val dotRingRadius = size.minDimension / 2f - 6.dp.toPx()
-            val arcInset = 20.dp.toPx()
             val center = Offset(size.width / 2f, size.height / 2f)
+            val outerRadius = size.minDimension / 2f
+            val strokePx = 8.dp.toPx()
+            val dotRingRadius = outerRadius - 6.dp.toPx()
+            val arcInset = 22.dp.toPx()
 
-            // 60 second dots around the outer ring
+            // Soft halo behind the count — depth without a heavy card.
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(palette.accentFaint, Color.Transparent),
+                    center = center,
+                    radius = outerRadius
+                ),
+                radius = outerRadius,
+                center = center
+            )
+
+            // 60 second dots around the rim.
             for (i in 0 until 60) {
                 val angleRad = (-90.0 + i * 6.0) * PI / 180.0
                 val x = center.x + (dotRingRadius * cos(angleRad)).toFloat()
                 val y = center.y + (dotRingRadius * sin(angleRad)).toFloat()
                 val active = i <= seconds
-                val dotRadius = if (i % 5 == 0) 2.5.dp.toPx() else 1.7.dp.toPx()
+                val dotRadius = if (i % 5 == 0) 2.6.dp.toPx() else 1.7.dp.toPx()
                 drawCircle(
                     color = if (active) palette.accent else palette.track,
                     radius = dotRadius,
@@ -66,9 +88,9 @@ fun StreakDial(
                 )
             }
 
-            // Rank progress track
             val arcSize = Size(size.width - arcInset * 2f, size.height - arcInset * 2f)
             val arcTopLeft = Offset(arcInset, arcInset)
+
             drawArc(
                 color = palette.track,
                 startAngle = -90f,
@@ -79,8 +101,9 @@ fun StreakDial(
                 style = Stroke(width = strokePx, cap = StrokeCap.Round)
             )
 
-            // Rank progress fill
-            val sweep = (rankProgress.coerceIn(0f, 1f) * 360f).coerceAtLeast(if (rankProgress > 0f) 4f else 0f)
+            val sweep = (animatedProgress * 360f).coerceAtLeast(
+                if (animatedProgress > 0f) 5f else 0f
+            )
             if (sweep > 0f) {
                 drawArc(
                     color = palette.accent,
@@ -90,6 +113,18 @@ fun StreakDial(
                     topLeft = arcTopLeft,
                     size = arcSize,
                     style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                )
+
+                // A tiny bead at the end of the arc, like a bead on a tasbih.
+                val endRad = (-90.0 + sweep) * PI / 180.0
+                val beadRadius = arcSize.width / 2f
+                drawCircle(
+                    color = palette.accent,
+                    radius = strokePx / 2f,
+                    center = Offset(
+                        center.x + (beadRadius * cos(endRad)).toFloat(),
+                        center.y + (beadRadius * sin(endRad)).toFloat()
+                    )
                 )
             }
         }
@@ -102,8 +137,8 @@ fun StreakDial(
                 text = SabrStrings.num(days, lang),
                 fontFamily = fonts.display,
                 fontWeight = FontWeight.Bold,
-                fontSize = 54.sp,
-                lineHeight = 56.sp,
+                fontSize = 64.sp,
+                lineHeight = 66.sp,
                 color = palette.ink
             )
             Text(
@@ -113,18 +148,18 @@ fun StreakDial(
                 fontSize = 14.sp,
                 color = palette.muted
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             Box(
                 modifier = Modifier
                     .background(palette.accentWash, RoundedCornerShape(999.dp))
                     .border(1.dp, palette.accentLine, RoundedCornerShape(999.dp))
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .padding(horizontal = 14.dp, vertical = 5.dp)
             ) {
                 Text(
                     text = rankName,
                     fontFamily = fonts.body,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
+                    fontSize = 13.sp,
                     color = palette.accentInk
                 )
             }

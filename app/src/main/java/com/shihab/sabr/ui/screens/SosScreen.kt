@@ -241,7 +241,7 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
         Spacer(modifier = Modifier.height(28.dp))
         Button(
             onClick = onStart,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -401,7 +401,7 @@ private fun SosStepBreathe(lang: AppLang, onNext: () -> Unit) {
         if (!started) {
             Button(
                 onClick = { started = true },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
                     contentColor = palette.onAccent
@@ -421,7 +421,7 @@ private fun SosStepBreathe(lang: AppLang, onNext: () -> Unit) {
 
         OutlinedButton(
             onClick = onNext,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
@@ -489,8 +489,8 @@ private fun SosStepBody(lang: AppLang, onNext: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(18.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(18.dp))
+                .background(palette.surface, RoundedCornerShape(26.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -519,12 +519,12 @@ private fun SosStepBody(lang: AppLang, onNext: () -> Unit) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(28.dp))
                         .background(if (isChecked) palette.accentWash else palette.surface)
                         .border(
                             1.dp,
                             if (isChecked) palette.accentLine else palette.lineSoft,
-                            RoundedCornerShape(16.dp)
+                            RoundedCornerShape(28.dp)
                         )
                         .clickable { checked[idx] = !isChecked }
                         .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -552,7 +552,7 @@ private fun SosStepBody(lang: AppLang, onNext: () -> Unit) {
 
         Button(
             onClick = onNext,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -596,8 +596,8 @@ private fun SosStepDua(lang: AppLang, onNext: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(20.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(20.dp))
+                .background(palette.surface, RoundedCornerShape(28.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(28.dp))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -637,7 +637,7 @@ private fun SosStepDua(lang: AppLang, onNext: () -> Unit) {
 
         Button(
             onClick = { if (reciteCount < 3) reciteCount += 1 },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (reciteCount >= 3) palette.statusOk else palette.accent,
                 contentColor = palette.onAccent
@@ -669,7 +669,7 @@ private fun SosStepDua(lang: AppLang, onNext: () -> Unit) {
             }
             OutlinedButton(
                 onClick = onNext,
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = SabrStrings.t("পরের ধাপ", "Next step", lang),
@@ -737,8 +737,8 @@ private fun SosStepGround(lang: AppLang, onNext: () -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(22.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(22.dp))
+                .background(palette.surface, RoundedCornerShape(30.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(30.dp))
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -789,7 +789,7 @@ private fun SosStepGround(lang: AppLang, onNext: () -> Unit) {
             onClick = {
                 if (index < prompts.lastIndex) index += 1 else onNext()
             },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -847,12 +847,12 @@ private fun SosStepAction(lang: AppLang, onNext: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(28.dp))
                         .background(if (selected) palette.accentWash else palette.surface)
                         .border(
                             1.dp,
                             if (selected) palette.accent else palette.lineSoft,
-                            RoundedCornerShape(16.dp)
+                            RoundedCornerShape(28.dp)
                         )
                         .clickable { selectedIdx = idx }
                         .padding(18.dp)
@@ -872,7 +872,7 @@ private fun SosStepAction(lang: AppLang, onNext: () -> Unit) {
 
         Button(
             onClick = onNext,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -919,7 +919,7 @@ private fun SosEnd(lang: AppLang, onDone: () -> Unit, onRestart: () -> Unit) {
         Spacer(modifier = Modifier.height(28.dp))
         Button(
             onClick = onDone,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -938,7 +938,7 @@ private fun SosEnd(lang: AppLang, onDone: () -> Unit, onRestart: () -> Unit) {
         Spacer(modifier = Modifier.height(10.dp))
         OutlinedButton(
             onClick = onRestart,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)

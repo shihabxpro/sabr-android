@@ -1,13 +1,16 @@
 package com.shihab.sabr.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,9 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +57,11 @@ fun HomeScreen(
     val fonts = LocalSabrFonts.current
     val lang = state.lang
     var showResetDialog by remember { mutableStateOf(false) }
+    val animatedRank by animateFloatAsState(
+        targetValue = state.rankProgress.coerceIn(0f, 1f),
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "home-rank-progress"
+    )
 
     Column(
         modifier = modifier
@@ -95,8 +105,8 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(24.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(24.dp))
+                .background(palette.surface, RoundedCornerShape(30.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(30.dp))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -177,67 +187,80 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Box(
+                LinearWavyProgressIndicator(
+                    progress = { animatedRank.coerceIn(0.02f, 1f) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(palette.track)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(state.rankProgress.coerceIn(0.02f, 1f))
-                            .height(5.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(palette.accent)
-                    )
-                }
+                        .height(12.dp),
+                    color = palette.accent,
+                    trackColor = palette.track,
+                    gapSize = 2.dp,
+                    amplitude = { 0.32f },
+                    wavelength = 22.dp
+                )
             }
         }
 
         Spacer(modifier = Modifier.height(14.dp))
 
         // Today's line card
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(20.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(20.dp))
+                .height(IntrinsicSize.Min)
+                .background(palette.surface, RoundedCornerShape(26.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
                 .padding(18.dp)
         ) {
-            Text(
-                text = SabrStrings.t("আজকের কথা", "TODAY'S LINE", lang),
-                fontFamily = fonts.body,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
-                letterSpacing = 0.6.sp,
-                color = palette.accentInk
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(palette.accent)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = state.dailyQuote.textFor(lang),
-                fontFamily = fonts.display,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                lineHeight = 25.sp,
-                color = palette.ink
-            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column {
+                Text(
+                    text = SabrStrings.t("আজকের কথা", "TODAY'S LINE", lang),
+                    fontFamily = fonts.body,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
+                    letterSpacing = 0.6.sp,
+                    color = palette.accentInk
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = state.dailyQuote.textFor(lang),
+                    fontFamily = fonts.display,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 17.sp,
+                    lineHeight = 27.sp,
+                    color = palette.ink
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Reset button
-        OutlinedButton(
+        Button(
             onClick = { showResetDialog = true },
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(22.dp),
             border = androidx.compose.foundation.BorderStroke(1.dp, palette.dangerLine),
-            colors = ButtonDefaults.outlinedButtonColors(
+            colors = ButtonDefaults.buttonColors(
                 containerColor = palette.dangerWash,
                 contentColor = palette.danger
             ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp,
+                focusedElevation = 0.dp,
+                hoveredElevation = 0.dp
+            ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(54.dp)
         ) {
             Icon(
                 imageVector = Icons.Outlined.RestartAlt,
@@ -248,7 +271,7 @@ fun HomeScreen(
                 text = SabrStrings.t("স্ট্রিক রিসেট", "Reset streak", lang),
                 fontFamily = fonts.body,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp
+                fontSize = 15.sp
             )
         }
 

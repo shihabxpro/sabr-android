@@ -6,6 +6,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -36,10 +38,15 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -131,23 +138,35 @@ private fun SabrAppShell(
                     .padding(innerPadding)
                     .then(blurModifier)
             ) {
-                when (state.currentTab) {
-                    AppTab.HOME -> HomeScreen(
-                        state = state,
-                        onResetStreak = { vm.resetStreak(it) }
-                    )
-                    AppTab.RANK -> RankScreen(state = state)
-                    AppTab.HISTORY -> HistoryScreen(
-                        state = state,
-                        onSelectFilter = { vm.setHistoryFilter(it) },
-                        onClearHistory = { vm.clearHistory() }
-                    )
-                    AppTab.SETTINGS -> SettingsScreen(
-                        state = state,
-                        onUpdateStartTime = { vm.updateStartTime(it) },
-                        onSelectLang = { vm.setLang(it) },
-                        onSelectTheme = { vm.setThemeMode(it) }
-                    )
+                Crossfade(
+                    targetState = state.currentTab,
+                    animationSpec = tween(durationMillis = 240),
+                    label = "tab-content"
+                ) { tab ->
+                    when (tab) {
+                        AppTab.HOME -> HomeScreen(
+                            state = state,
+                            onResetStreak = { vm.resetStreak(it) },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        AppTab.RANK -> RankScreen(
+                            state = state,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        AppTab.HISTORY -> HistoryScreen(
+                            state = state,
+                            onSelectFilter = { vm.setHistoryFilter(it) },
+                            onClearHistory = { vm.clearHistory() },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        AppTab.SETTINGS -> SettingsScreen(
+                            state = state,
+                            onUpdateStartTime = { vm.updateStartTime(it) },
+                            onSelectLang = { vm.setLang(it) },
+                            onSelectTheme = { vm.setThemeMode(it) },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }
@@ -193,12 +212,12 @@ private fun SabrTopBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val logoShape = remember { MaterialShapes.SoftBurst.toShape() }
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(palette.accentWash)
-                        .border(1.dp, palette.accentLine, RoundedCornerShape(10.dp)),
+                        .size(38.dp)
+                        .clip(logoShape)
+                        .background(palette.accentWash),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -213,7 +232,7 @@ private fun SabrTopBar(
                     text = SabrStrings.t("সবর", "Sabr", lang),
                     fontFamily = fonts.display,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
+                    fontSize = 21.sp,
                     color = palette.ink
                 )
             }
@@ -265,44 +284,35 @@ private fun SabrBottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(palette.tabbar)
-            .navigationBarsPadding()
     ) {
         HorizontalDivider(color = palette.lineSoft, thickness = 1.dp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp)
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
+        ShortNavigationBar(
+            containerColor = palette.tabbar,
+            contentColor = palette.ink
         ) {
             BottomTabItem(
                 icon = Icons.Outlined.Home,
                 label = SabrStrings.t("হোম", "Home", lang),
                 selected = currentTab == AppTab.HOME,
-                onClick = { onSelectTab(AppTab.HOME) },
-                modifier = Modifier.weight(1f)
+                onClick = { onSelectTab(AppTab.HOME) }
             )
             BottomTabItem(
                 icon = Icons.Outlined.EmojiEvents,
                 label = SabrStrings.t("র‍্যাঙ্ক", "Rank", lang),
                 selected = currentTab == AppTab.RANK,
-                onClick = { onSelectTab(AppTab.RANK) },
-                modifier = Modifier.weight(1f)
+                onClick = { onSelectTab(AppTab.RANK) }
             )
             BottomTabItem(
                 icon = Icons.Outlined.History,
                 label = SabrStrings.t("হিস্টরি", "History", lang),
                 selected = currentTab == AppTab.HISTORY,
-                onClick = { onSelectTab(AppTab.HISTORY) },
-                modifier = Modifier.weight(1f)
+                onClick = { onSelectTab(AppTab.HISTORY) }
             )
             BottomTabItem(
                 icon = Icons.Outlined.Settings,
                 label = SabrStrings.t("সেটিংস", "Settings", lang),
                 selected = currentTab == AppTab.SETTINGS,
-                onClick = { onSelectTab(AppTab.SETTINGS) },
-                modifier = Modifier.weight(1f)
+                onClick = { onSelectTab(AppTab.SETTINGS) }
             )
         }
     }
@@ -313,35 +323,28 @@ private fun BottomTabItem(
     icon: ImageVector,
     label: String,
     selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onClick: () -> Unit
 ) {
-    val palette = LocalSabrPalette.current
     val fonts = LocalSabrFonts.current
-    val tint = if (selected) palette.accent else palette.muted
 
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = tint,
-            modifier = Modifier.size(22.dp)
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontFamily = fonts.body,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            fontSize = 11.sp,
-            color = tint,
-            maxLines = 1
-        )
-    }
+    ShortNavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                modifier = Modifier.size(22.dp)
+            )
+        },
+        label = {
+            Text(
+                text = label,
+                fontFamily = fonts.body,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 11.sp,
+                maxLines = 1
+            )
+        }
+    )
 }

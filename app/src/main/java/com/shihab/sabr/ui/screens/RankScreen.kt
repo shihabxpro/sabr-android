@@ -1,5 +1,6 @@
 package com.shihab.sabr.ui.screens
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -21,8 +22,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +53,11 @@ fun RankScreen(
     val prevRank = SabrCatalog.RANKS.getOrNull(idx - 1)
     val nowRank = state.currentRank
     val nextRank = state.nextRank
+    val animatedRank by animateFloatAsState(
+        targetValue = state.rankProgress.coerceIn(0f, 1f),
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "rank-progress"
+    )
 
     Column(
         modifier = modifier
@@ -80,8 +89,8 @@ fun RankScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(palette.surface, RoundedCornerShape(22.dp))
-                .border(1.dp, palette.lineSoft, RoundedCornerShape(22.dp))
+                .background(palette.surface, RoundedCornerShape(30.dp))
+                .border(1.dp, palette.lineSoft, RoundedCornerShape(30.dp))
                 .padding(18.dp)
         ) {
             Row(
@@ -133,21 +142,17 @@ fun RankScreen(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Box(
+            LinearWavyProgressIndicator(
+                progress = { animatedRank.coerceIn(0.02f, 1f) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(palette.track)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(state.rankProgress.coerceIn(0.02f, 1f))
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(palette.accent)
-                )
-            }
+                    .height(12.dp),
+                color = palette.accent,
+                trackColor = palette.track,
+                gapSize = 2.dp,
+                amplitude = { 0.32f },
+                wavelength = 22.dp
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = if (nextRank != null) {
@@ -234,12 +239,12 @@ fun RankScreen(
                         .fillMaxWidth()
                         .background(
                             if (isCurrent) palette.accentWash else palette.surface,
-                            RoundedCornerShape(16.dp)
+                            RoundedCornerShape(20.dp)
                         )
                         .border(
                             1.dp,
                             if (isCurrent) palette.accentLine else palette.lineSoft,
-                            RoundedCornerShape(16.dp)
+                            RoundedCornerShape(20.dp)
                         )
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -309,12 +314,12 @@ private fun StageMiniCard(
         modifier = modifier
             .background(
                 if (isCurrent) palette.accentWash else palette.surface,
-                RoundedCornerShape(16.dp)
+                RoundedCornerShape(20.dp)
             )
             .border(
                 1.dp,
                 if (isCurrent) palette.accentLine else palette.lineSoft,
-                RoundedCornerShape(16.dp)
+                RoundedCornerShape(20.dp)
             )
             .padding(12.dp)
     ) {

@@ -18,6 +18,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -99,25 +102,29 @@ fun HistoryScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // Filter chips
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChipItem(
-                label = SabrStrings.t("সব", "All", lang),
-                selected = state.historyFilter == HistoryFilter.ALL,
-                onClick = { onSelectFilter(HistoryFilter.ALL) }
+        // Filter segments
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            val filters = listOf(
+                HistoryFilter.ALL to SabrStrings.t("সব", "All", lang),
+                HistoryFilter.ACTIVE to SabrStrings.t("সক্রিয়", "Active", lang),
+                HistoryFilter.RESET to SabrStrings.t("রিসেট", "Reset", lang)
             )
-            FilterChipItem(
-                label = SabrStrings.t("সক্রিয়", "Active", lang),
-                selected = state.historyFilter == HistoryFilter.ACTIVE,
-                onClick = { onSelectFilter(HistoryFilter.ACTIVE) }
-            )
-            FilterChipItem(
-                label = SabrStrings.t("রিসেট", "Reset", lang),
-                selected = state.historyFilter == HistoryFilter.RESET,
-                onClick = { onSelectFilter(HistoryFilter.RESET) }
-            )
+            filters.forEachIndexed { index, (filter, label) ->
+                SegmentedButton(
+                    selected = state.historyFilter == filter,
+                    onClick = { onSelectFilter(filter) },
+                    shape = SegmentedButtonDefaults.itemShape(index, filters.size),
+                    label = {
+                        Text(
+                            text = label,
+                            fontFamily = fonts.body,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp,
+                            maxLines = 1
+                        )
+                    }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(14.dp))

@@ -52,19 +52,19 @@ fun ResetStreakDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(32.dp),
             color = palette.surfaceRaised,
             tonalElevation = 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, palette.line, RoundedCornerShape(22.dp))
+                .border(1.dp, palette.line, RoundedCornerShape(32.dp))
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
                     text = SabrStrings.t("কাউন্ট রিসেট করবেন?", "Reset the count?", lang),
                     fontFamily = fonts.display,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
+                    fontSize = 24.sp,
                     color = palette.ink
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -126,7 +126,7 @@ fun ResetStreakDialog(
                         unfocusedTextColor = palette.ink,
                         cursorColor = palette.accent
                     ),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -159,7 +159,7 @@ fun ResetStreakDialog(
                                         "$reason, $label".take(SabrCatalog.MAX_REASON_LENGTH)
                                     }
                                 }
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
                             Text(
                                 text = label,
@@ -179,7 +179,7 @@ fun ResetStreakDialog(
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(18.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
@@ -190,7 +190,7 @@ fun ResetStreakDialog(
                     }
                     Button(
                         onClick = { onConfirmReset(reason) },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.danger,
                             contentColor = palette.onAccent
