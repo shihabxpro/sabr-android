@@ -189,7 +189,7 @@ private fun SabrAppShell(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SabrTopBar(
+internal fun SabrTopBar(
     lang: AppLang,
     privacyBlur: Boolean,
     onToggleBlur: () -> Unit,
@@ -273,7 +273,7 @@ private fun SabrTopBar(
 }
 
 @Composable
-private fun SabrBottomBar(
+internal fun SabrBottomBar(
     currentTab: AppTab,
     lang: AppLang,
     onSelectTab: (AppTab) -> Unit
