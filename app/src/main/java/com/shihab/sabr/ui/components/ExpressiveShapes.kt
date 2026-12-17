@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
@@ -111,8 +112,10 @@ private fun buildMorphPath(morph: Morph, progress: Float, size: Size): Path {
     path.transform(scaleMatrix)
     val bounds = path.getBounds()
     path.translate(
-        (size.width - bounds.width) / 2f - bounds.left,
-        (size.height - bounds.height) / 2f - bounds.top
+        Offset(
+            (size.width - bounds.width) / 2f - bounds.left,
+            (size.height - bounds.height) / 2f - bounds.top
+        )
     )
     return path
 }

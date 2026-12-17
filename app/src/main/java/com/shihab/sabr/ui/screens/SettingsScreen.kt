@@ -488,3 +488,9 @@ private fun InfoCard(
         )
     }
 }
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.Icons
