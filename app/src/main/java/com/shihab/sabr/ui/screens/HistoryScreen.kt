@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.shihab.sabr.ui.screens
 
 import androidx.compose.foundation.background
@@ -15,8 +17,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -39,6 +46,9 @@ import com.shihab.sabr.i18n.SabrStrings
 import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.model.HistoryFilter
 import com.shihab.sabr.model.SabrCatalog
+import com.shihab.sabr.ui.components.AmbientMorphIconBadge
+import com.shihab.sabr.ui.components.ShapeIconBadge
+import com.shihab.sabr.ui.components.rankShape
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
 
@@ -63,23 +73,46 @@ fun HistoryScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 14.dp)
     ) {
-        Text(
-            text = SabrStrings.t("হিস্টরি", "History", lang),
-            fontFamily = fonts.display,
-            fontWeight = FontWeight.Bold,
-            fontSize = 26.sp,
-            color = palette.ink
-        )
-        Text(
-            text = SabrStrings.t(
-                "আপনার প্রতিটি স্ট্রিকের হিসাব ও অগ্রগতি।",
-                "Every streak, its days and progress.",
-                lang
-            ),
-            fontFamily = fonts.body,
-            fontSize = 14.sp,
-            color = palette.muted
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = SabrStrings.t("হিস্টরি", "History", lang),
+                    fontFamily = fonts.display,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 34.sp,
+                    lineHeight = 38.sp,
+                    color = palette.ink
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = SabrStrings.t(
+                        "আপনার প্রতিটি স্ট্রিকের হিসাব ও অগ্রগতি।",
+                        "Every streak, its days and progress.",
+                        lang
+                    ),
+                    fontFamily = fonts.body,
+                    fontSize = 14.sp,
+                    color = palette.muted
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            AmbientMorphIconBadge(
+                from = MaterialShapes.Cookie9Sided,
+                to = MaterialShapes.SoftBurst,
+                container = palette.accent,
+                contentColor = palette.onAccent,
+                icon = Icons.Outlined.RestartAlt,
+                size = 50.dp,
+                iconSize = 24.dp,
+                durationMillis = 5600,
+                rotate = true,
+                borderColor = palette.goldLine
+            )
+        }
 
         Spacer(modifier = Modifier.height(14.dp))
 
@@ -91,11 +124,21 @@ fun HistoryScreen(
             SummaryStatCard(
                 label = SabrStrings.t("মোট রিসেট", "Total resets", lang),
                 value = SabrStrings.num(state.runs.size, lang),
+                shape = MaterialShapes.Cookie4Sided,
+                icon = Icons.Outlined.RestartAlt,
+                container = palette.dangerWash,
+                content = palette.danger,
+                border = palette.dangerLine,
                 modifier = Modifier.weight(1f)
             )
             SummaryStatCard(
                 label = SabrStrings.t("দীর্ঘতম স্ট্রিক", "Longest streak", lang),
                 value = SabrStrings.daysText(state.longestStreakDays, lang),
+                shape = MaterialShapes.Sunny,
+                icon = Icons.Outlined.EmojiEvents,
+                container = palette.goldWash,
+                content = palette.gold,
+                border = palette.goldLine,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -144,34 +187,45 @@ fun HistoryScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "#${SabrStrings.num(activeNumber, lang)} · ${state.currentRank.nameFor(lang)}",
-                        fontFamily = fonts.body,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 13.sp,
-                        color = palette.statusOk
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ShapeIconBadge(
+                            shape = rankShape(state.currentRankIndex),
+                            icon = Icons.Outlined.Check,
+                            container = palette.statusOk,
+                            contentColor = palette.surface,
+                            size = 34.dp,
+                            iconSize = 17.dp
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "#${SabrStrings.num(activeNumber, lang)} · ${state.currentRank.nameFor(lang)}",
+                            fontFamily = fonts.body,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = palette.statusOk
+                        )
+                    }
                     Box(
                         modifier = Modifier
                             .background(palette.surface, RoundedCornerShape(999.dp))
                             .border(1.dp, palette.statusOkLine, RoundedCornerShape(999.dp))
-                            .padding(horizontal = 10.dp, vertical = 3.dp)
+                            .padding(horizontal = 11.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = SabrStrings.t("সক্রিয়", "Active", lang),
                             fontFamily = fonts.body,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                             color = palette.statusOk
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = SabrStrings.daysText(state.days, lang),
                     fontFamily = fonts.display,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 28.sp,
                     color = palette.ink
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -197,12 +251,24 @@ fun HistoryScreen(
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = SabrStrings.t("এখনো কোনো হিস্টরি নেই", "No history yet", lang),
-                            fontFamily = fonts.body,
-                            fontSize = 14.sp,
-                            color = palette.muted
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ShapeIconBadge(
+                                shape = MaterialShapes.Cookie9Sided,
+                                icon = Icons.Outlined.RestartAlt,
+                                container = palette.track,
+                                contentColor = palette.muted,
+                                size = 42.dp,
+                                iconSize = 20.dp
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = SabrStrings.t("এখনো কোনো হিস্টরি নেই", "No history yet", lang),
+                                fontFamily = fonts.body,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp,
+                                color = palette.muted
+                            )
+                        }
                     }
                 }
             } else {
@@ -222,34 +288,46 @@ fun HistoryScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "#${SabrStrings.num(number, lang)} · ${rank.nameFor(lang)}",
-                                    fontFamily = fonts.body,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 13.sp,
-                                    color = palette.danger
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ShapeIconBadge(
+                                        shape = rankShape(run.rankIndex),
+                                        icon = Icons.Outlined.RestartAlt,
+                                        container = palette.dangerWashStrong,
+                                        contentColor = palette.danger,
+                                        borderColor = palette.dangerLine,
+                                        size = 34.dp,
+                                        iconSize = 17.dp
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = "#${SabrStrings.num(number, lang)} · ${rank.nameFor(lang)}",
+                                        fontFamily = fonts.body,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp,
+                                        color = palette.danger
+                                    )
+                                }
                                 Box(
                                     modifier = Modifier
                                         .background(palette.surface, RoundedCornerShape(999.dp))
                                         .border(1.dp, palette.dangerLine, RoundedCornerShape(999.dp))
-                                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                                        .padding(horizontal = 11.dp, vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = SabrStrings.t("রিসেট", "Reset", lang),
                                         fontFamily = fonts.body,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Bold,
                                         fontSize = 11.sp,
                                         color = palette.danger
                                     )
                                 }
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(10.dp))
                             Text(
                                 text = SabrStrings.daysText(run.days, lang),
                                 fontFamily = fonts.display,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 26.sp,
                                 color = palette.ink
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -278,18 +356,21 @@ fun HistoryScreen(
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedButton(
                 onClick = { showClearDialog = true },
-                shape = RoundedCornerShape(20.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, palette.dangerLine),
+                shape = RoundedCornerShape(24.dp),
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, palette.dangerLine),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = palette.dangerWash,
                     contentColor = palette.danger
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
             ) {
                 Text(
                     text = SabrStrings.t("সব হিস্টরি মুছুন", "Clear all history", lang),
                     fontFamily = fonts.body,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
                 )
             }
         }
@@ -352,28 +433,45 @@ fun HistoryScreen(
 private fun SummaryStatCard(
     label: String,
     value: String,
+    shape: androidx.graphics.shapes.RoundedPolygon,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    container: androidx.compose.ui.graphics.Color,
+    content: androidx.compose.ui.graphics.Color,
+    border: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalSabrPalette.current
     val fonts = LocalSabrFonts.current
     Column(
         modifier = modifier
-            .background(palette.surface, RoundedCornerShape(26.dp))
-            .border(1.dp, palette.lineSoft, RoundedCornerShape(26.dp))
+            .background(palette.surface, RoundedCornerShape(28.dp))
+            .border(1.dp, palette.lineSoft, RoundedCornerShape(28.dp))
             .padding(14.dp)
     ) {
+        ShapeIconBadge(
+            shape = shape,
+            icon = icon,
+            container = container,
+            contentColor = content,
+            borderColor = border,
+            size = 34.dp,
+            iconSize = 17.dp
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = label,
             fontFamily = fonts.body,
+            fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
             color = palette.muted
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = value,
             fontFamily = fonts.display,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            fontWeight = FontWeight.Black,
+            fontSize = 26.sp,
+            lineHeight = 30.sp,
             color = palette.ink
         )
     }

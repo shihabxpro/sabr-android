@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.shihab.sabr
 
 import android.os.Bundle
@@ -7,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,6 +43,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
@@ -58,6 +62,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shihab.sabr.i18n.SabrStrings
+import com.shihab.sabr.ui.components.ExpressiveBrandMark
+import com.shihab.sabr.ui.components.MorphIconBadge
+import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.model.AppTab
 import com.shihab.sabr.ui.screens.HistoryScreen
@@ -65,7 +72,6 @@ import com.shihab.sabr.ui.screens.HomeScreen
 import com.shihab.sabr.ui.screens.RankScreen
 import com.shihab.sabr.ui.screens.SettingsScreen
 import com.shihab.sabr.ui.screens.SosScreen
-import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
 import com.shihab.sabr.ui.theme.SabrTheme
 
@@ -187,7 +193,6 @@ private fun SabrAppShell(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SabrTopBar(
     lang: AppLang,
@@ -197,6 +202,11 @@ internal fun SabrTopBar(
 ) {
     val palette = LocalSabrPalette.current
     val fonts = LocalSabrFonts.current
+    val blurProgress = animateFloatAsState(
+        targetValue = if (privacyBlur) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "privacy-morph"
+    )
 
     Column(
         modifier = Modifier
@@ -207,61 +217,71 @@ internal fun SabrTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(74.dp)
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val logoShape = MaterialShapes.SoftBurst.toShape()
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .background(palette.accentWash, logoShape),
-                    contentAlignment = Alignment.Center
-                ) {
+                ExpressiveBrandMark(size = 50.dp)
+                Spacer(modifier = Modifier.width(11.dp))
+                Column {
                     Text(
-                        text = "ص",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = palette.accentInk
+                        text = SabrStrings.t("সবর", "Sabr", lang),
+                        fontFamily = fonts.display,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 31.sp,
+                        lineHeight = 34.sp,
+                        color = palette.ink
+                    )
+                    Text(
+                        text = SabrStrings.t("ধৈর্যের দিন গণনা", "A calm day counter", lang),
+                        fontFamily = fonts.body,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.sp,
+                        letterSpacing = 0.4.sp,
+                        color = palette.muted
                     )
                 }
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = SabrStrings.t("সবর", "Sabr", lang),
-                    fontFamily = fonts.display,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 21.sp,
-                    color = palette.ink
-                )
             }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                IconButton(onClick = onToggleBlur) {
-                    Icon(
-                        imageVector = if (privacyBlur) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                        contentDescription = SabrStrings.t("প্রাইভেসি ব্লার", "Privacy blur", lang),
-                        tint = if (privacyBlur) palette.accent else palette.muted
+                Box(
+                    modifier = Modifier
+                        .clip(MaterialShapes.Cookie4Sided.toShape())
+                        .clickable(onClick = onToggleBlur)
+                        .padding(3.dp)
+                ) {
+                    MorphIconBadge(
+                        from = MaterialShapes.Cookie4Sided,
+                        to = MaterialShapes.SoftBurst,
+                        progress = blurProgress,
+                        container = if (privacyBlur) palette.accent else palette.surface,
+                        contentColor = if (privacyBlur) palette.onAccent else palette.muted,
+                        borderColor = if (privacyBlur) palette.accent else palette.lineSoft,
+                        icon = if (privacyBlur) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        size = 42.dp,
+                        iconSize = 21.dp
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(RoundedCornerShape(22.dp))
                         .background(palette.dangerWash)
-                        .border(1.dp, palette.dangerLine, RoundedCornerShape(999.dp))
+                        .border(1.5.dp, palette.dangerLine, RoundedCornerShape(22.dp))
                         .clickable(onClick = onOpenSos)
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
                     Text(
                         text = "SOS",
                         fontFamily = fonts.body,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp,
+                        letterSpacing = 0.5.sp,
                         color = palette.danger
                     )
                 }

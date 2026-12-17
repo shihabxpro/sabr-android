@@ -50,7 +50,10 @@ data class SabrPalette(
     val statusOkLine: Color,
     val statusOkWash: Color,
     val statusBad: Color,
-    val tabbar: Color
+    val tabbar: Color,
+    val gold: Color,
+    val goldWash: Color,
+    val goldLine: Color
 )
 
 val LocalSabrReducedMotion = staticCompositionLocalOf { false }
@@ -80,7 +83,10 @@ val LightSabrPalette = SabrPalette(
     statusOkLine = Color(0x663F7A5C),
     statusOkWash = Color(0x123F7A5C),
     statusBad = Color(0xFFA2533F),
-    tabbar = Color(0xF0FBF9F4)
+    tabbar = Color(0xF0FBF9F4),
+    gold = Color(0xFFB4843F),
+    goldWash = Color(0x22B4843F),
+    goldLine = Color(0x5CB4843F)
 )
 
 val DarkSabrPalette = SabrPalette(
@@ -108,7 +114,10 @@ val DarkSabrPalette = SabrPalette(
     statusOkLine = Color(0x6687C7A2),
     statusOkWash = Color(0x1487C7A2),
     statusBad = Color(0xFFDDA093),
-    tabbar = Color(0xF0141A17)
+    tabbar = Color(0xF0141A17),
+    gold = Color(0xFFE3BE86),
+    goldWash = Color(0x26E3BE86),
+    goldLine = Color(0x6BE3BE86)
 )
 
 @Immutable
@@ -139,6 +148,15 @@ private val DmSans = FontFamily(
     Font(R.font.dm_sans, FontWeight.W700)
 )
 
+private val NotoSerifBengali = FontFamily(
+    Font(R.font.noto_serif_bengali, FontWeight.W400),
+    Font(R.font.noto_serif_bengali, FontWeight.W500),
+    Font(R.font.noto_serif_bengali, FontWeight.W600),
+    Font(R.font.noto_serif_bengali, FontWeight.W700),
+    Font(R.font.noto_serif_bengali, FontWeight.W800),
+    Font(R.font.noto_serif_bengali, FontWeight.W900)
+)
+
 private val Fraunces = FontFamily(
     Font(R.font.fraunces, FontWeight.W400),
     Font(R.font.fraunces, FontWeight.W500),
@@ -160,42 +178,42 @@ private fun sabrTypography(body: FontFamily, display: FontFamily): Typography {
     return base.copy(
         displayLarge = TextStyle(
             fontFamily = display,
-            fontWeight = FontWeight.Bold,
-            fontSize = 64.sp,
-            lineHeight = 68.sp,
+            fontWeight = FontWeight.Black,
+            fontSize = 68.sp,
+            lineHeight = 72.sp,
             letterSpacing = (-1).sp
         ),
         displayMedium = TextStyle(
             fontFamily = display,
-            fontWeight = FontWeight.Bold,
-            fontSize = 52.sp,
-            lineHeight = 56.sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 54.sp,
+            lineHeight = 58.sp,
             letterSpacing = (-0.6).sp
         ),
         displaySmall = TextStyle(
             fontFamily = display,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 42.sp,
-            lineHeight = 46.sp,
+            fontWeight = FontWeight.Bold,
+            fontSize = 44.sp,
+            lineHeight = 48.sp,
             letterSpacing = (-0.4).sp
         ),
         headlineLarge = TextStyle(
             fontFamily = display,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 34.sp,
-            lineHeight = 40.sp
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 36.sp,
+            lineHeight = 42.sp
         ),
         headlineMedium = TextStyle(
             fontFamily = display,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 28.sp,
-            lineHeight = 34.sp
+            fontWeight = FontWeight.Bold,
+            fontSize = 30.sp,
+            lineHeight = 36.sp
         ),
         headlineSmall = TextStyle(
             fontFamily = display,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 24.sp,
-            lineHeight = 30.sp
+            fontWeight = FontWeight.Bold,
+            fontSize = 26.sp,
+            lineHeight = 32.sp
         ),
         titleLarge = TextStyle(
             fontFamily = body,
@@ -354,7 +372,7 @@ fun SabrTheme(
         if (isEnglish) {
             SabrFonts(body = DmSans, display = Fraunces)
         } else {
-            SabrFonts(body = AnekBangla, display = AnekBangla)
+            SabrFonts(body = AnekBangla, display = NotoSerifBengali)
         }
     }
     val typography = remember(lang) {
