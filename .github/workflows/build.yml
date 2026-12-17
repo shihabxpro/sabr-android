@@ -33,7 +33,13 @@ jobs:
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Render screenshots
-        run: timeout 720s gradle testDebugUnitTest --no-daemon --info || (echo "gradle test failed or timed out: $?"; ls -la app/build/screenshots app/build/test-results/testDebugUnitTest 2>&1; exit 1)
+        run: |
+          timeout 720s gradle testDebugUnitTest --no-daemon --info || {
+            code=$?
+            echo "gradle test failed or timed out: $code"
+            ls -la app/build/screenshots app/build/test-results/testDebugUnitTest 2>&1
+            exit 1
+          }
 
       - name: Upload screenshots
         if: always()
