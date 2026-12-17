@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.shihab.sabr.ui.screens
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,11 +30,13 @@ import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,7 +53,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shihab.sabr.i18n.SabrStrings
+import com.shihab.sabr.ui.components.AmbientMorph
+import com.shihab.sabr.ui.components.AmbientMorphIconBadge
+import com.shihab.sabr.ui.components.MorphShapeCanvas
 import com.shihab.sabr.ui.components.SabrWavyProgress
+import com.shihab.sabr.ui.components.sabrPressShapes
 import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
@@ -212,27 +220,37 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier
-                .size(112.dp)
-                .clip(CircleShape)
-                .background(palette.accentFaint)
-                .border(1.dp, palette.accentLine, CircleShape),
+            modifier = Modifier.size(178.dp),
             contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
-                    .background(palette.accentWash),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.SelfImprovement,
-                    contentDescription = null,
-                    tint = palette.accentInk,
-                    modifier = Modifier.size(36.dp)
-                )
-            }
+            AmbientMorph(
+                from = MaterialShapes.SoftBurst,
+                to = MaterialShapes.Cookie9Sided,
+                color = palette.goldWash,
+                durationMillis = 6800,
+                rotate = true,
+                modifier = Modifier.size(176.dp)
+            )
+            AmbientMorph(
+                from = MaterialShapes.Sunny,
+                to = MaterialShapes.Cookie4Sided,
+                color = palette.accentFaint,
+                durationMillis = 5600,
+                rotate = true,
+                modifier = Modifier.size(140.dp)
+            )
+            AmbientMorphIconBadge(
+                from = MaterialShapes.Cookie9Sided,
+                to = MaterialShapes.SoftBurst,
+                container = palette.accentWash,
+                contentColor = palette.accentInk,
+                icon = Icons.Outlined.SelfImprovement,
+                size = 106.dp,
+                iconSize = 46.dp,
+                durationMillis = 6200,
+                rotate = true,
+                borderColor = palette.accentLine
+            )
         }
         Spacer(modifier = Modifier.height(14.dp))
         Text(
@@ -251,8 +269,9 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
         Text(
             text = SabrStrings.t("এক মুহূর্ত থামুন", "Pause for a moment", lang),
             fontFamily = fonts.display,
-            fontWeight = FontWeight.Bold,
-            fontSize = 30.sp,
+            fontWeight = FontWeight.Black,
+            fontSize = if (lang == AppLang.BN) 36.sp else 30.sp,
+            lineHeight = if (lang == AppLang.BN) 44.sp else 36.sp,
             color = palette.ink,
             textAlign = TextAlign.Center
         )
@@ -291,7 +310,7 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
         Spacer(modifier = Modifier.height(28.dp))
         Button(
             onClick = onStart,
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -322,11 +341,17 @@ private fun SosStepBreathe(lang: AppLang, onNext: () -> Unit) {
     var targetScale by remember { mutableStateOf(0.75f) }
     var finished by remember { mutableStateOf(false) }
 
-    val animScale by animateFloatAsState(
+    val animScaleState = animateFloatAsState(
         targetValue = targetScale,
         animationSpec = tween(durationMillis = 900),
         label = "breatheScale"
     )
+    val animScale by animScaleState
+    val breatheMorph = remember {
+        derivedStateOf {
+            ((animScaleState.value - 0.72f) / 0.28f).coerceIn(0f, 1f)
+        }
+    }
 
     LaunchedEffect(started) {
         if (!started) return@LaunchedEffect
@@ -395,12 +420,18 @@ private fun SosStepBreathe(lang: AppLang, onNext: () -> Unit) {
         Box(
             modifier = Modifier
                 .size(210.dp)
-                .scale(animScale)
-                .clip(CircleShape)
-                .background(palette.accentWash)
-                .border(2.dp, palette.accentLine, CircleShape),
+                .scale(animScale),
             contentAlignment = Alignment.Center
         ) {
+            MorphShapeCanvas(
+                from = MaterialShapes.SoftBurst,
+                to = MaterialShapes.Sunny,
+                progress = breatheMorph,
+                color = palette.accentWash,
+                borderColor = palette.accentLine,
+                borderWidth = 2.dp,
+                modifier = Modifier.matchParentSize()
+            )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (!started) {
                     Text(
@@ -451,7 +482,7 @@ private fun SosStepBreathe(lang: AppLang, onNext: () -> Unit) {
         if (!started) {
             Button(
                 onClick = { started = true },
-                shape = RoundedCornerShape(28.dp),
+                shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.accent,
                     contentColor = palette.onAccent
@@ -471,7 +502,7 @@ private fun SosStepBreathe(lang: AppLang, onNext: () -> Unit) {
 
         OutlinedButton(
             onClick = onNext,
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
@@ -602,7 +633,7 @@ private fun SosStepBody(lang: AppLang, onNext: () -> Unit) {
 
         Button(
             onClick = onNext,
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -687,7 +718,7 @@ private fun SosStepDua(lang: AppLang, onNext: () -> Unit) {
 
         Button(
             onClick = { if (reciteCount < 3) reciteCount += 1 },
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (reciteCount >= 3) palette.statusOk else palette.accent,
                 contentColor = palette.onAccent
@@ -719,7 +750,7 @@ private fun SosStepDua(lang: AppLang, onNext: () -> Unit) {
             }
             OutlinedButton(
                 onClick = onNext,
-                shape = RoundedCornerShape(16.dp)
+                shapes = sabrPressShapes(corner = 18.dp, pressedCorner = 10.dp)
             ) {
                 Text(
                     text = SabrStrings.t("পরের ধাপ", "Next step", lang),
@@ -832,7 +863,7 @@ private fun SosStepGround(lang: AppLang, onNext: () -> Unit) {
             onClick = {
                 if (index < prompts.lastIndex) index += 1 else onNext()
             },
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -915,7 +946,7 @@ private fun SosStepAction(lang: AppLang, onNext: () -> Unit) {
 
         Button(
             onClick = onNext,
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -962,7 +993,7 @@ private fun SosEnd(lang: AppLang, onDone: () -> Unit, onRestart: () -> Unit) {
         Spacer(modifier = Modifier.height(28.dp))
         Button(
             onClick = onDone,
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.accent,
                 contentColor = palette.onAccent
@@ -981,7 +1012,7 @@ private fun SosEnd(lang: AppLang, onDone: () -> Unit, onRestart: () -> Unit) {
         Spacer(modifier = Modifier.height(10.dp))
         OutlinedButton(
             onClick = onRestart,
-            shape = RoundedCornerShape(28.dp),
+            shapes = sabrPressShapes(corner = 28.dp, pressedCorner = 16.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)

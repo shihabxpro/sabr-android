@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.shihab.sabr.ui.components
 
 import androidx.compose.foundation.background
@@ -13,9 +15,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -60,13 +66,26 @@ fun ResetStreakDialog(
                 .border(1.dp, palette.line, RoundedCornerShape(32.dp))
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = SabrStrings.t("কাউন্ট রিসেট করবেন?", "Reset the count?", lang),
-                    fontFamily = fonts.display,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = palette.ink
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ShapeIconBadge(
+                        shape = MaterialShapes.Boom,
+                        icon = Icons.Outlined.RestartAlt,
+                        container = palette.dangerWashStrong,
+                        contentColor = palette.danger,
+                        borderColor = palette.dangerLine,
+                        size = 40.dp,
+                        iconSize = 20.dp
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = SabrStrings.t("কাউন্ট রিসেট করবেন?", "Reset the count?", lang),
+                        fontFamily = fonts.display,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = if (lang == AppLang.BN) 27.sp else 24.sp,
+                        lineHeight = if (lang == AppLang.BN) 34.sp else 30.sp,
+                        color = palette.ink
+                    )
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = SabrStrings.t(
@@ -179,7 +198,7 @@ fun ResetStreakDialog(
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(18.dp),
+                        shapes = sabrPressShapes(corner = 20.dp, pressedCorner = 12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
@@ -190,7 +209,7 @@ fun ResetStreakDialog(
                     }
                     Button(
                         onClick = { onConfirmReset(reason) },
-                        shape = RoundedCornerShape(18.dp),
+                        shapes = sabrPressShapes(corner = 20.dp, pressedCorner = 12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.danger,
                             contentColor = palette.onAccent

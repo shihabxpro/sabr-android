@@ -58,6 +58,7 @@ import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.model.ThemeMode
 import com.shihab.sabr.ui.components.AmbientMorphIconBadge
 import com.shihab.sabr.ui.components.ShapeIconBadge
+import com.shihab.sabr.ui.components.sabrPressShapes
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
 import java.time.Instant
@@ -99,8 +100,8 @@ fun SettingsScreen(
                     text = SabrStrings.t("সেটিংস", "Settings", lang),
                     fontFamily = fonts.display,
                     fontWeight = FontWeight.Black,
-                    fontSize = 34.sp,
-                    lineHeight = 38.sp,
+                    fontSize = if (lang == AppLang.BN) 42.sp else 34.sp,
+                    lineHeight = if (lang == AppLang.BN) 50.sp else 38.sp,
                     color = palette.ink
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -180,7 +181,7 @@ fun SettingsScreen(
                 }
                 OutlinedButton(
                     onClick = { showDatePicker = true },
-                    shape = RoundedCornerShape(22.dp),
+                    shapes = sabrPressShapes(corner = 22.dp, pressedCorner = 12.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, palette.accentLine),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = palette.accentWash,

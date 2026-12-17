@@ -50,6 +50,7 @@ import com.shihab.sabr.model.SabrCatalog
 import com.shihab.sabr.ui.components.AmbientMorphIconBadge
 import com.shihab.sabr.ui.components.ShapeIconBadge
 import com.shihab.sabr.ui.components.rankShape
+import com.shihab.sabr.ui.components.sabrPressShapes
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
 
@@ -84,8 +85,8 @@ fun HistoryScreen(
                     text = SabrStrings.t("হিস্টরি", "History", lang),
                     fontFamily = fonts.display,
                     fontWeight = FontWeight.Black,
-                    fontSize = 34.sp,
-                    lineHeight = 38.sp,
+                    fontSize = if (lang == AppLang.BN) 42.sp else 34.sp,
+                    lineHeight = if (lang == AppLang.BN) 50.sp else 38.sp,
                     color = palette.ink
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -357,7 +358,7 @@ fun HistoryScreen(
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedButton(
                 onClick = { showClearDialog = true },
-                shape = RoundedCornerShape(24.dp),
+                shapes = sabrPressShapes(corner = 24.dp, pressedCorner = 14.dp),
                 border = androidx.compose.foundation.BorderStroke(1.5.dp, palette.dangerLine),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = palette.dangerWash,

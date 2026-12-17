@@ -230,16 +230,17 @@ internal fun SabrTopBar(
                         text = SabrStrings.t("সবর", "Sabr", lang),
                         fontFamily = fonts.display,
                         fontWeight = FontWeight.Black,
-                        fontSize = 31.sp,
-                        lineHeight = 34.sp,
+                        fontSize = if (lang == AppLang.BN) 40.sp else 33.sp,
+                        lineHeight = if (lang == AppLang.BN) 46.sp else 35.sp,
+                        letterSpacing = (-0.4).sp,
                         color = palette.ink
                     )
                     Text(
                         text = SabrStrings.t("ধৈর্যের দিন গণনা", "A calm day counter", lang),
                         fontFamily = fonts.body,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 11.sp,
-                        letterSpacing = 0.4.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = if (lang == AppLang.BN) 12.sp else 11.sp,
+                        letterSpacing = 0.5.sp,
                         color = palette.muted
                     )
                 }

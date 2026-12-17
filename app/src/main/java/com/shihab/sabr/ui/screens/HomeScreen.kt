@@ -56,6 +56,7 @@ import com.shihab.sabr.ui.components.ResetStreakDialog
 import com.shihab.sabr.ui.components.SabrWavyProgress
 import com.shihab.sabr.ui.components.ShapeIconBadge
 import com.shihab.sabr.ui.components.StreakDial
+import com.shihab.sabr.ui.components.sabrPressShapes
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
 
@@ -303,8 +304,8 @@ fun HomeScreen(
                     text = state.dailyQuote.textFor(lang),
                     fontFamily = fonts.display,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 19.sp,
-                    lineHeight = 31.sp,
+                    fontSize = if (lang == com.shihab.sabr.model.AppLang.BN) 21.sp else 19.sp,
+                    lineHeight = if (lang == com.shihab.sabr.model.AppLang.BN) 34.sp else 31.sp,
                     color = palette.ink
                 )
             }
@@ -315,7 +316,7 @@ fun HomeScreen(
         // Reset button
         Button(
             onClick = { showResetDialog = true },
-            shape = RoundedCornerShape(26.dp),
+            shapes = sabrPressShapes(corner = 26.dp, pressedCorner = 14.dp),
             border = androidx.compose.foundation.BorderStroke(1.5.dp, palette.dangerLine),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.dangerWash,

@@ -17,7 +17,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Text
@@ -45,6 +48,17 @@ import androidx.graphics.shapes.RoundedPolygon
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
 import com.shihab.sabr.ui.theme.LocalSabrReducedMotion
+
+/**
+ * Expressive button shapes that morph between a calm rounded container and a tighter pressed
+ * container while the finger is down.
+ */
+@Composable
+fun sabrPressShapes(corner: Dp = 26.dp, pressedCorner: Dp = 14.dp): ButtonShapes =
+    ButtonDefaults.shapes(
+        shape = RoundedCornerShape(corner),
+        pressedShape = RoundedCornerShape(pressedCorner)
+    )
 
 /**
  * Endless 0..1 loop for shape morphs. Frozen when reduced motion is requested so previews and
@@ -182,7 +196,7 @@ fun AmbientMorph(
     alpha: Float = 1f
 ) {
     val progress = rememberLoopProgress(durationMillis = durationMillis)
-    val angle = if (rotate) rememberLoopAngle(durationMillis * 7) else null
+    val angle = if (rotate) rememberLoopAngle(durationMillis * 3) else null
     MorphShapeCanvas(
         from = from,
         to = to,
@@ -290,7 +304,7 @@ fun AmbientMorphIconBadge(
     borderColor: Color? = null
 ) {
     val progress = rememberLoopProgress(durationMillis = durationMillis)
-    val angle = if (rotate) rememberLoopAngle(durationMillis * 8) else null
+    val angle = if (rotate) rememberLoopAngle(durationMillis * 3) else null
     MorphIconBadge(
         from = from,
         to = to,
@@ -317,7 +331,7 @@ fun ExpressiveBrandMark(
     val palette = LocalSabrPalette.current
     val fonts = LocalSabrFonts.current
     val progress = rememberLoopProgress(durationMillis = 6200)
-    val angle = rememberLoopAngle(durationMillis = 38000)
+    val angle = rememberLoopAngle(durationMillis = 18000)
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         MorphShapeCanvas(

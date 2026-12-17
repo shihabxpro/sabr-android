@@ -82,8 +82,8 @@ fun RankScreen(
                     text = SabrStrings.t("পদযাত্রা", "Journey", lang),
                     fontFamily = fonts.display,
                     fontWeight = FontWeight.Black,
-                    fontSize = 34.sp,
-                    lineHeight = 38.sp,
+                    fontSize = if (lang == AppLang.BN) 42.sp else 34.sp,
+                    lineHeight = if (lang == AppLang.BN) 50.sp else 38.sp,
                     color = palette.ink
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -156,8 +156,8 @@ fun RankScreen(
                         text = nowRank.nameFor(lang),
                         fontFamily = fonts.display,
                         fontWeight = FontWeight.Black,
-                        fontSize = 31.sp,
-                        lineHeight = 35.sp,
+                        fontSize = if (lang == AppLang.BN) 36.sp else 31.sp,
+                        lineHeight = if (lang == AppLang.BN) 42.sp else 35.sp,
                         color = palette.ink
                     )
                     if (lang == AppLang.EN) {
