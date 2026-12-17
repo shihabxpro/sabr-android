@@ -34,7 +34,7 @@ jobs:
 
       - name: Render screenshots
         run: |
-          timeout 720s gradle testDebugUnitTest --no-daemon --info || {
+          timeout 900s gradle testDebugUnitTest --no-daemon || {
             code=$?
             echo "gradle test failed or timed out: $code"
             ls -la app/build/screenshots app/build/test-results/testDebugUnitTest 2>&1

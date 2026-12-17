@@ -217,8 +217,7 @@ internal fun SabrTopBar(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(logoShape)
-                        .background(palette.accentWash),
+                        .background(palette.accentWash, logoShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

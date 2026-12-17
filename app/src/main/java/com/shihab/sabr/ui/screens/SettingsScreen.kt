@@ -255,8 +255,8 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = SabrStrings.t(
-                "সবর · সংস্করণ ১.০ · সব ডেটা আপনার ফোনে",
-                "Sabr · version 1.0 · all data on your phone",
+                "সবর · সংস্করণ ১.১ · সব ডেটা আপনার ফোনে",
+                "Sabr · version 1.1 · all data on your phone",
                 lang
             ),
             fontFamily = fonts.body,

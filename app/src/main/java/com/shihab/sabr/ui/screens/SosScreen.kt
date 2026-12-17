@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.SelfImprovement
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -210,8 +211,33 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
     val fonts = LocalSabrFonts.current
     Column(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Box(
+            modifier = Modifier
+                .size(112.dp)
+                .clip(CircleShape)
+                .background(palette.accentFaint)
+                .border(1.dp, palette.accentLine, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(CircleShape)
+                    .background(palette.accentWash),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SelfImprovement,
+                    contentDescription = null,
+                    tint = palette.accentInk,
+                    modifier = Modifier.size(36.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = SabrStrings.t(
                 "SOS — উত্তেজনা এলে শান্ত হওয়ার গাইড",
@@ -221,7 +247,8 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
             fontFamily = fonts.body,
             fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
-            color = palette.danger
+            color = palette.danger,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(10.dp))
         Text(
@@ -229,7 +256,8 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
             fontFamily = fonts.display,
             fontWeight = FontWeight.Bold,
             fontSize = 30.sp,
-            color = palette.ink
+            color = palette.ink,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
@@ -239,21 +267,30 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
                 lang
             ),
             fontFamily = fonts.body,
-            fontSize = 16.sp,
+            fontSize = 15.sp,
             lineHeight = 24.sp,
-            color = palette.muted
+            color = palette.muted,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(18.dp))
-        Text(
-            text = SabrStrings.t(
-                "৩ মিনিট · যেকোনো সময় বন্ধ · স্ট্রিক অক্ষত",
-                "3 minutes · stop anytime · streak stays intact",
-                lang
-            ),
-            fontFamily = fonts.body,
-            fontSize = 13.sp,
-            color = palette.accentInk
-        )
+        Box(
+            modifier = Modifier
+                .background(palette.accentWash, RoundedCornerShape(999.dp))
+                .border(1.dp, palette.accentLine, RoundedCornerShape(999.dp))
+                .padding(horizontal = 14.dp, vertical = 7.dp)
+        ) {
+            Text(
+                text = SabrStrings.t(
+                    "৩ মিনিট · যেকোনো সময় বন্ধ · স্ট্রিক অক্ষত",
+                    "3 minutes · stop anytime · streak stays intact",
+                    lang
+                ),
+                fontFamily = fonts.body,
+                fontSize = 12.sp,
+                color = palette.accentInk,
+                textAlign = TextAlign.Center
+            )
+        }
         Spacer(modifier = Modifier.height(28.dp))
         Button(
             onClick = onStart,
@@ -264,7 +301,7 @@ private fun SosIntro(lang: AppLang, onStart: () -> Unit) {
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(54.dp)
         ) {
             Text(
                 text = SabrStrings.t("শুরু করুন", "Start", lang),
@@ -775,21 +812,17 @@ private fun SosStepGround(lang: AppLang, onNext: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(16.dp))
-            Box(
+            LinearWavyProgressIndicator(
+                progress = { progress.coerceIn(0.03f, 1f) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(palette.track)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0.03f, 1f))
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(palette.accent)
-                )
-            }
+                    .height(10.dp),
+                color = palette.accent,
+                trackColor = palette.track,
+                gapSize = 2.dp,
+                amplitude = { 0.3f },
+                wavelength = 20.dp
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "${SabrStrings.num(index + 1, lang)} / ${SabrStrings.num(5, lang)} · ${SabrStrings.num(secondsLeft, lang)}s",

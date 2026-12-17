@@ -62,6 +62,7 @@ android {
         unitTests {
             includeAndroidResources = true
             all {
+                maxHeapSize = "3g"
                 systemProperty 'roborazzi.test.record', 'true'
                 systemProperty 'robolectric.logging', 'stdout'
                 testLogging {
