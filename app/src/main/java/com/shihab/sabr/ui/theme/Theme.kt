@@ -53,6 +53,8 @@ data class SabrPalette(
     val tabbar: Color
 )
 
+val LocalSabrReducedMotion = staticCompositionLocalOf { false }
+
 val LightSabrPalette = SabrPalette(
     isDark = false,
     bg = Color(0xFFF3F0E8),

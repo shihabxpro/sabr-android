@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -19,6 +20,7 @@ import com.shihab.sabr.ui.screens.RankScreen
 import com.shihab.sabr.ui.screens.SettingsScreen
 import com.shihab.sabr.ui.screens.SosScreen
 import com.shihab.sabr.ui.theme.LocalSabrPalette
+import com.shihab.sabr.ui.theme.LocalSabrReducedMotion
 import com.shihab.sabr.ui.theme.SabrTheme
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,25 +68,27 @@ class SabrScreenshotTest {
         screen: @Composable () -> Unit
     ) {
         val palette = LocalSabrPalette.current
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(palette.bg)
-        ) {
-            SabrTopBar(
-                lang = state.lang,
-                privacyBlur = false,
-                onToggleBlur = {},
-                onOpenSos = {}
-            )
-            Box(modifier = Modifier.weight(1f)) {
-                screen()
+        CompositionLocalProvider(LocalSabrReducedMotion provides true) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(palette.bg)
+            ) {
+                SabrTopBar(
+                    lang = state.lang,
+                    privacyBlur = false,
+                    onToggleBlur = {},
+                    onOpenSos = {}
+                )
+                Box(modifier = Modifier.weight(1f)) {
+                    screen()
+                }
+                SabrBottomBar(
+                    currentTab = tab,
+                    lang = state.lang,
+                    onSelectTab = {}
+                )
             }
-            SabrBottomBar(
-                currentTab = tab,
-                lang = state.lang,
-                onSelectTab = {}
-            )
         }
     }
 
@@ -158,7 +162,9 @@ class SabrScreenshotTest {
         val st = state()
         shot("sos-bn-light") {
             SabrTheme(st.themeMode, st.lang) {
-                SosScreen(lang = st.lang, onClose = {})
+                CompositionLocalProvider(LocalSabrReducedMotion provides true) {
+                    SosScreen(lang = st.lang, onClose = {})
+                }
             }
         }
     }

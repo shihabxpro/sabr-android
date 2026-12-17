@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shihab.sabr.SabrUiState
 import com.shihab.sabr.i18n.SabrStrings
+import com.shihab.sabr.ui.components.SabrWavyProgress
 import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.ui.components.ResetStreakDialog
 import com.shihab.sabr.ui.components.StreakDial
@@ -187,15 +187,12 @@ fun HomeScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                LinearWavyProgressIndicator(
-                    progress = { animatedRank.coerceIn(0.02f, 1f) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(12.dp),
+                SabrWavyProgress(
+                    progress = animatedRank.coerceIn(0.02f, 1f),
+                    modifier = Modifier.fillMaxWidth(),
                     color = palette.accent,
                     trackColor = palette.track,
-                    gapSize = 2.dp,
-                    amplitude = { 0.32f },
+                    amplitude = 0.32f,
                     wavelength = 22.dp
                 )
             }

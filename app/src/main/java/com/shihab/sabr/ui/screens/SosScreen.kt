@@ -29,7 +29,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shihab.sabr.i18n.SabrStrings
+import com.shihab.sabr.ui.components.SabrWavyProgress
 import com.shihab.sabr.model.AppLang
 import com.shihab.sabr.ui.theme.LocalSabrFonts
 import com.shihab.sabr.ui.theme.LocalSabrPalette
@@ -144,15 +144,12 @@ fun SosScreen(
 
         if (stepNumber > 0) {
             Spacer(modifier = Modifier.height(10.dp))
-            LinearWavyProgressIndicator(
-                progress = { stepNumber / 5f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp),
+            SabrWavyProgress(
+                progress = stepNumber / 5f,
+                modifier = Modifier.fillMaxWidth(),
                 color = palette.accent,
                 trackColor = palette.track,
-                gapSize = 2.dp,
-                amplitude = { 0.3f },
+                amplitude = 0.3f,
                 wavelength = 20.dp
             )
         }
@@ -812,15 +809,12 @@ private fun SosStepGround(lang: AppLang, onNext: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(16.dp))
-            LinearWavyProgressIndicator(
-                progress = { progress.coerceIn(0.03f, 1f) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp),
+            SabrWavyProgress(
+                progress = progress.coerceIn(0.03f, 1f),
+                modifier = Modifier.fillMaxWidth(),
                 color = palette.accent,
                 trackColor = palette.track,
-                gapSize = 2.dp,
-                amplitude = { 0.3f },
+                amplitude = 0.3f,
                 wavelength = 20.dp
             )
             Spacer(modifier = Modifier.height(8.dp))
