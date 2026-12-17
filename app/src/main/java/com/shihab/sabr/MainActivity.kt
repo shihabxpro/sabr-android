@@ -217,7 +217,7 @@ internal fun SabrTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(74.dp)
+                .height(86.dp)
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -230,8 +230,8 @@ internal fun SabrTopBar(
                         text = SabrStrings.t("সবর", "Sabr", lang),
                         fontFamily = fonts.display,
                         fontWeight = FontWeight.Black,
-                        fontSize = if (lang == AppLang.BN) 40.sp else 33.sp,
-                        lineHeight = if (lang == AppLang.BN) 46.sp else 35.sp,
+                        fontSize = if (lang == AppLang.BN) 38.sp else 33.sp,
+                        lineHeight = if (lang == AppLang.BN) 44.sp else 35.sp,
                         letterSpacing = (-0.4).sp,
                         color = palette.ink
                     )
@@ -240,6 +240,7 @@ internal fun SabrTopBar(
                         fontFamily = fonts.body,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = if (lang == AppLang.BN) 12.sp else 11.sp,
+                        lineHeight = 16.sp,
                         letterSpacing = 0.5.sp,
                         color = palette.muted
                     )
